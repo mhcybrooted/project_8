@@ -1,15 +1,51 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.util.*;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        FileHandler fileHandler = new FileHandler();
+        List<Operation> operations = new ArrayList<>();
+        
+        try {
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+            List<String> lines = fileHandler.readInputFile("input.txt");
+            
+
+            for (String line : lines) {
+                try {
+                    String[] parts = line.split("\\s+");
+                    if (parts.length == 3) {
+                        double num1 = Double.parseDouble(parts[0]);
+                        String operator = parts[1];
+                        double num2 = Double.parseDouble(parts[2]);
+                        
+                        Operation op = new Operation(num1, num2, operator, 0);
+                        double result = op.calculate();
+                        
+                        if (!Double.isNaN(result)) {
+                            op.setResult(result);
+                            operations.add(op);
+                        } else {
+                            System.err.println("Invalid operation: " + line);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    System.err.println("Invalid number format in line: " + line);
+                }
+            }
+            
+
+            fileHandler.saveOperationsToJson(operations, "output.json");
+            
+
+            List<Operation> loadedOperations = fileHandler.readOperationsFromJson("output.json");
+            
+
+            for (Operation op : loadedOperations) {
+                System.out.println(op);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
         }
     }
 }
